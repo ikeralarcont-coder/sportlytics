@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Sportlytics",
+    "slug": "sportlytics",
+    "scheme": "sportlytics",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "baseUrl": "/sportlytics"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}
