@@ -2,7 +2,7 @@
 //   API_SPORTS_KEY=xxx node server/index.mjs
 import http from 'node:http';
 import { FOOTBALL_LEAGUES, BASKETBALL_LEAGUES, NEWS_KEYWORDS } from './leagues.mjs';
-import { buildMarkets, expectedGoals } from './predict.mjs';
+import { buildMarkets, expectedGoals, countAbsences } from './predict.mjs';
 
 const PORT = process.env.PORT || 8787;
 const KEY = process.env.API_SPORTS_KEY || '';
@@ -108,12 +108,16 @@ async function predict(fixture) {
   const rows = await cached(`pred:${fixture}`, 6 * 3600e3, () =>
     apiSports('v3.football.api-sports.io', `/predictions?fixture=${fixture}`));
   const r = rows[0];
-  const xg = r && expectedGoals(r);
+  if (!r) throw new Error('Sin datos suficientes para este partido');
+  const inj = await injuries(fixture).catch(() => []);
+  const abs = countAbsences(inj, r.teams?.home?.name, r.teams?.away?.name);
+  const xg = expectedGoals(r, abs);
   if (!xg) throw new Error('Sin datos suficientes para este partido');
   const pc = r.predictions?.percent;
   return {
     expectedGoals: { home: +xg.lh.toFixed(2), away: +xg.la.toFixed(2) },
     markets: buildMarkets(xg.lh, xg.la),
+    notes: xg.notes,
     reference: pc ? { home: pc.home, draw: pc.draw, away: pc.away, advice: r.predictions?.advice ?? '' } : null,
   };
 }
