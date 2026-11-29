@@ -50,6 +50,7 @@ export default function Detalle() {
           {pred && (
             <>
               <Text style={s.muted}>Goles esperados: {ev.home.name} {pred.expectedGoals.home} · {ev.away.name} {pred.expectedGoals.away}</Text>
+              {pred.notes.map((n, i) => <Text key={i} style={s.muted}>• {n}</Text>)}
               {pred.reference && <Text style={s.muted}>Referencia API-Football: {pred.reference.home} / {pred.reference.draw} / {pred.reference.away}</Text>}
               {pred.markets.map((m) => (
                 <View key={m.market} style={{ marginTop: 12 }}>
@@ -62,7 +63,7 @@ export default function Detalle() {
                   ))}
                 </View>
               ))}
-              <Text style={[s.muted, { marginTop: 12 }]}>Estimación estadística (modelo de Poisson). No considera bajas ni dudas automáticamente y no garantiza resultados.</Text>
+              <Text style={[s.muted, { marginTop: 12 }]}>Estimación estadística (Poisson con corrección de marcadores bajos). No garantiza resultados.</Text>
             </>
           )}
         </View>
