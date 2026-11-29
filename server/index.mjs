@@ -2,6 +2,7 @@
 //   API_SPORTS_KEY=xxx node server/index.mjs
 import http from 'node:http';
 import { FOOTBALL_LEAGUES, BASKETBALL_LEAGUES, NEWS_KEYWORDS } from './leagues.mjs';
+import { buildMarkets, expectedGoals } from './predict.mjs';
 
 const PORT = process.env.PORT || 8787;
 const KEY = process.env.API_SPORTS_KEY || '';
@@ -102,6 +103,21 @@ async function injuries(fixture) {
   }));
 }
 
+// ---------- predicciones (fútbol) ----------
+async function predict(fixture) {
+  const rows = await cached(`pred:${fixture}`, 6 * 3600e3, () =>
+    apiSports('v3.football.api-sports.io', `/predictions?fixture=${fixture}`));
+  const r = rows[0];
+  const xg = r && expectedGoals(r);
+  if (!xg) throw new Error('Sin datos suficientes para este partido');
+  const pc = r.predictions?.percent;
+  return {
+    expectedGoals: { home: +xg.lh.toFixed(2), away: +xg.la.toFixed(2) },
+    markets: buildMarkets(xg.lh, xg.la),
+    reference: pc ? { home: pc.home, draw: pc.draw, away: pc.away, advice: r.predictions?.advice ?? '' } : null,
+  };
+}
+
 // ---------- noticias (Google News RSS, sin clave) ----------
 const decode = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
 const tag = (x, t) => decode((x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) ?? [])[1] ?? '');
@@ -148,6 +164,7 @@ http.createServer(async (req, res) => {
       if (!DAY[sport]) return json(res, 400, { error: 'sport inválido' });
       return json(res, 200, await DAY[sport](date));
     }
+    if (u.pathname === '/api/predict') return json(res, 200, await predict(q.get('fixture')));
     if (u.pathname === '/api/injuries') return json(res, 200, await injuries(q.get('fixture')));
     if (u.pathname === '/api/news') {
       const names = (q.get('names') ?? '').split('|').filter(Boolean);
