@@ -18,3 +18,10 @@ export type SportEvent = {
 
 export type Injury = { player: string; team: string; status: string; reason: string };
 export type NewsItem = { entity: string; title: string; link: string; source: string; published: string };
+
+export type Market = { market: string; selections: { name: string; prob: number }[] };
+export type Prediction = {
+  expectedGoals: { home: number; away: number };
+  markets: Market[];
+  reference: { home: string; draw: string; away: string; advice: string } | null;
+};
