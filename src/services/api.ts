@@ -1,4 +1,4 @@
-import { Injury, NewsItem, Sport, SportEvent } from '../types';
+import { Injury, NewsItem, Prediction, Sport, SportEvent } from '../types';
 
 // En un teléfono físico usa la IP LAN de tu PC, ej. http://192.168.1.20:8787
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8787';
@@ -17,3 +17,5 @@ export const getInjuries = (fixture: string) => get<Injury[]>(`/api/injuries?fix
 
 export const getNews = (sport: Sport, names: string[]) =>
   get<NewsItem[]>(`/api/news?sport=${sport}&names=${encodeURIComponent(names.join('|'))}`);
+
+export const getPrediction = (fixture: string) => get<Prediction>(`/api/predict?fixture=${fixture}`);
